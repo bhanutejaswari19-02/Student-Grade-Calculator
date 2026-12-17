@@ -1,64 +1,266 @@
 
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Grade Calculator</title>
-
     <style>
         body {
             background-color: lightblue;
-            font-family: Arial;
+            font-family: Arial, sans-serif;
             text-align: center;
+            margin: 0;
         }
-
         .container {
             background: white;
-            width: 400px;
-            margin: 50px auto;
+            max-width: 900px;
+            margin: 30px auto;
             padding: 25px;
             border-radius: 10px;
         }
-
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 8px;
+        }
         input {
             padding: 10px;
-            margin: 5px;
-            width: 80%;
+            width: 100%;
+            box-sizing: border-box;
         }
-
         button {
-            padding: 10px;
+            padding: 10px 16px;
             margin: 5px;
-            width: 85%;
-            background: blue;
+            background: #1769aa;
             color: white;
             border: none;
             cursor: pointer;
+            border-radius: 4px;
+        }
+        button.secondary {
+            background: #555;
+        }
+        button.danger {
+            background: #b00020;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+        th {
+            background: #e8f4fa;
+        }
+        #message {
+            min-height: 24px;
+            font-weight: bold;
+        }
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        .card {
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 10px;
         }
     </style>
 </head>
-
 <body>
-
 <div class="container">
-
     <h1>Student Grade Calculator</h1>
 
-    <form>
-        <input type="text" placeholder="Roll Number">
-        <input type="text" placeholder="Student Name">
-
-        <h3>Enter Marks</h3>
-
-        <input type="number" placeholder="Python">
-        <input type="number" placeholder="Mathematics">
-        <input type="number" placeholder="English">
-        <input type="number" placeholder="Physics">
-        <input type="number" placeholder="Data Analytics">
-
-        <button type="button">Add Student</button>
+    <form id="student-form">
+        <div class="form-grid">
+            <input id="roll" type="text" placeholder="Roll Number" required>
+            <input id="name" type="text" placeholder="Student Name" required>
+            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Python" required>
+            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Mathematics" required>
+            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="English" required>
+            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Physics" required>
+            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Data Analytics" required>
+        </div>
+        <button id="submit-button" type="submit">Add Student</button>
+        <button id="cancel-button" type="button" class="secondary" hidden>Cancel Update</button>
     </form>
 
+    <p id="message"></p>
+
+    <div>
+        <button type="button" class="secondary" onclick="loadStudents()">Display All Students</button>
+        <button type="button" class="secondary" onclick="loadAnalysis()">Class Analysis</button>
+        <button type="button" class="secondary" onclick="loadTopper()">Find Topper</button>
+    </div>
+
+    <div id="analysis" class="cards"></div>
+    <div id="results"></div>
 </div>
 
+<script>
+    const form = document.getElementById("student-form");
+    const rollInput = document.getElementById("roll");
+    const nameInput = document.getElementById("name");
+    const markInputs = Array.from(document.querySelectorAll(".mark"));
+    const submitButton = document.getElementById("submit-button");
+    const cancelButton = document.getElementById("cancel-button");
+    const message = document.getElementById("message");
+    let editingRoll = null;
+
+    function showMessage(text, isError = false) {
+        message.textContent = text;
+        message.style.color = isError ? "#b00020" : "#176b00";
+    }
+
+    function resetForm() {
+        form.reset();
+        editingRoll = null;
+        rollInput.disabled = false;
+        submitButton.textContent = "Add Student";
+        cancelButton.hidden = true;
+    }
+
+    form.onsubmit = async function (event) {
+        event.preventDefault();
+        const marks = markInputs.map(input => Number(input.value));
+        const body = {
+            roll: rollInput.value.trim(),
+            name: nameInput.value.trim(),
+            marks: marks
+        };
+
+        const url = editingRoll
+            ? "/api/students/" + encodeURIComponent(editingRoll)
+            : "/api/students";
+        const method = editingRoll ? "PUT" : "POST";
+
+        try {
+            const response = await fetch(url, {
+                method: method,
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(body)
+            });
+            const data = await response.json();
+            if (!response.ok) {
+                throw new Error(data.error || "Unable to save student.");
+            }
+            showMessage(editingRoll ? "Marks updated successfully!" : "Student added successfully!");
+            resetForm();
+            await loadStudents();
+        } catch (error) {
+            showMessage(error.message, true);
+        }
+    };
+
+    cancelButton.onclick = resetForm;
+
+    async function loadStudents() {
+        document.getElementById("analysis").innerHTML = "";
+        try {
+            const response = await fetch("/api/students");
+            const students = await response.json();
+            if (!students.length) {
+                document.getElementById("results").innerHTML = "<p>No Student Records Found!</p>";
+                return;
+            }
+
+            let html = "<table><thead><tr><th>Roll Number</th><th>Name</th><th>Total</th><th>Average</th><th>Grade</th><th>Result</th><th>Actions</th></tr></thead><tbody>";
+            for (const student of students) {
+                html += "<tr>";
+                html += "<td>" + escapeHtml(student.roll) + "</td>";
+                html += "<td>" + escapeHtml(student.name) + "</td>";
+                html += "<td>" + formatNumber(student.total) + "</td>";
+                html += "<td>" + formatNumber(student.average) + "</td>";
+                html += "<td>" + escapeHtml(student.grade) + "</td>";
+                html += "<td>" + escapeHtml(student.result) + "</td>";
+                html += "<td><button type=\"button\" onclick=\"editStudent('" + encodeForAttribute(student.roll) + "')\">Update</button>";
+                html += "<button type=\"button\" class=\"danger\" onclick=\"deleteStudent('" + encodeForAttribute(student.roll) + "')\">Delete</button></td>";
+                html += "</tr>";
+            }
+            html += "</tbody></table>";
+            document.getElementById("results").innerHTML = html;
+        } catch (error) {
+            showMessage("Unable to load students.", true);
+        }
+    }
+
+    async function editStudent(roll) {
+        const response = await fetch("/api/students/" + encodeURIComponent(roll));
+        if (!response.ok) {
+            showMessage("Student not found.", true);
+            return;
+        }
+        const student = await response.json();
+        editingRoll = student.roll;
+        rollInput.value = student.roll;
+        rollInput.disabled = true;
+        nameInput.value = student.name;
+        markInputs.forEach((input, index) => input.value = student.marks[index]);
+        submitButton.textContent = "Update Student";
+        cancelButton.hidden = false;
+        showMessage("Editing " + student.name);
+    }
+
+    async function deleteStudent(roll) {
+        if (!confirm("Delete roll number " + roll + "?")) {
+            return;
+        }
+        const response = await fetch("/api/students/" + encodeURIComponent(roll), {method: "DELETE"});
+        const data = await response.json();
+        if (!response.ok) {
+            showMessage(data.error || "Unable to delete student.", true);
+            return;
+        }
+        showMessage(data.message);
+        await loadStudents();
+    }
+
+    async function loadAnalysis() {
+        document.getElementById("results").innerHTML = "";
+        const response = await fetch("/api/analysis");
+        const data = await response.json();
+        document.getElementById("analysis").innerHTML =
+            "<div class=\"card\"><strong>Total Students</strong><br>" + data.total_students + "</div>" +
+            "<div class=\"card\"><strong>Class Average</strong><br>" + formatNumber(data.class_average) + "</div>" +
+            "<div class=\"card\"><strong>Passed</strong><br>" + data.passed_students + "</div>" +
+            "<div class=\"card\"><strong>Failed</strong><br>" + data.failed_students + "</div>";
+    }
+
+    async function loadTopper() {
+        document.getElementById("analysis").innerHTML = "";
+        const response = await fetch("/api/topper");
+        const data = await response.json();
+        if (!response.ok) {
+            document.getElementById("results").innerHTML = "<p>" + escapeHtml(data.error) + "</p>";
+            return;
+        }
+        document.getElementById("results").innerHTML =
+            "<h3>Class Topper</h3><p>Name: " + escapeHtml(data.name) +
+            "<br>Roll Number: " + escapeHtml(data.roll) +
+            "<br>Average: " + formatNumber(data.average) + "</p>";
+    }
+
+    function formatNumber(value) {
+        return Number(value).toFixed(2);
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;");
+    }
+
+    function encodeForAttribute(value) {
+        return String(value).replaceAll("\\", "\\\\").replaceAll("'", "\\'");
+    }
+
+    loadStudents();
+</script>
 </body>
 </html>

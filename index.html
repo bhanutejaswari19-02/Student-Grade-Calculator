@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,261 +5,612 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Student Grade Calculator</title>
     <style>
+        :root {
+            color-scheme: light;
+            --ink: #17243b;
+            --muted: #64748b;
+            --blue: #315ee8;
+            --blue-dark: #2449bf;
+            --pale: #f3f6fc;
+            --line: #e2e8f0;
+            --green: #07805b;
+            --red: #bd3344;
+            --white: #fff;
+        }
+        * { box-sizing: border-box; }
         body {
-            background-color: lightblue;
-            font-family: Arial, sans-serif;
-            text-align: center;
             margin: 0;
+            color: var(--ink);
+            background: var(--pale);
+            font-family: Inter, "Segoe UI", Arial, sans-serif;
         }
-        .container {
-            background: white;
-            max-width: 900px;
-            margin: 30px auto;
-            padding: 25px;
-            border-radius: 10px;
+        button, input, select { font: inherit; }
+        button { cursor: pointer; }
+        .layout { min-height: 100vh; display: grid; grid-template-columns: 235px minmax(0, 1fr); }
+        aside {
+            background: #17243b;
+            color: #fff;
+            padding: 25px 14px;
         }
-        .form-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-            gap: 8px;
+        .brand { display: flex; align-items: center; gap: 11px; padding: 0 10px 24px; }
+        .brand-mark {
+            display: grid; place-items: center; width: 38px; height: 38px;
+            background: #315ee8; border-radius: 12px; font-size: 19px; font-weight: 800;
         }
-        input {
-            padding: 10px;
-            width: 100%;
-            box-sizing: border-box;
+        .brand h1 { font-size: 15px; line-height: 1.25; margin: 0; }
+        .brand span { display: block; color: #a9b5ca; font-size: 11px; margin-top: 3px; font-weight: 400; }
+        .nav-label { color: #8d9bb2; font-size: 10px; text-transform: uppercase; letter-spacing: 1.2px; padding: 11px 12px 7px; }
+        nav { display: grid; gap: 4px; }
+        .nav-button {
+            color: #c8d2e2; background: transparent; border: 0; border-radius: 8px;
+            padding: 11px 12px; text-align: left; font-size: 13px;
         }
-        button {
-            padding: 10px 16px;
-            margin: 5px;
-            background: #1769aa;
-            color: white;
-            border: none;
-            cursor: pointer;
-            border-radius: 4px;
+        .nav-button:hover, .nav-button.active { color: #fff; background: #293a5a; }
+        .nav-button.active { box-shadow: inset 3px 0 #6689ff; }
+        .side-note { margin: 30px 10px 0; color: #94a3b8; font-size: 11px; line-height: 1.6; }
+        main { min-width: 0; padding: 28px clamp(16px, 3vw, 42px) 50px; }
+        .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+        .eyebrow { color: var(--blue); font-size: 11px; text-transform: uppercase; letter-spacing: 1.3px; font-weight: 700; }
+        h2 { font-size: clamp(24px, 3vw, 31px); margin: 5px 0 0; letter-spacing: -.6px; }
+        .topbar p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+        .server-pill { white-space: nowrap; border: 1px solid var(--line); background: white; border-radius: 99px; padding: 8px 12px; color: var(--green); font-size: 12px; }
+        .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 13px; margin: 18px 0; }
+        .stat, .panel {
+            background: var(--white); border: 1px solid var(--line); border-radius: 12px;
+            box-shadow: 0 4px 16px rgba(27, 44, 75, .035);
         }
-        button.secondary {
-            background: #555;
+        .stat { padding: 17px 18px; }
+        .stat-label { color: var(--muted); font-size: 12px; }
+        .stat-value { display: block; margin-top: 9px; font-size: 25px; font-weight: 750; letter-spacing: -.5px; }
+        .stat-sub { color: var(--muted); font-size: 11px; margin-top: 4px; }
+        .panel { padding: 19px; margin-bottom: 16px; }
+        .panel-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 15px; }
+        .panel h3 { margin: 0; font-size: 16px; }
+        .panel-desc { margin: 5px 0 0; color: var(--muted); font-size: 12px; }
+        .grid-two { display: grid; grid-template-columns: minmax(280px, .75fr) minmax(420px, 1.5fr); gap: 16px; align-items: start; }
+        .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+        .field { display: grid; gap: 5px; }
+        .field.full { grid-column: 1 / -1; }
+        label { color: #526178; font-size: 11px; font-weight: 650; }
+        input, select {
+            min-width: 0; width: 100%; padding: 10px 11px; border: 1px solid #d5deeb;
+            border-radius: 7px; color: var(--ink); background: white; outline: none;
         }
-        button.danger {
-            background: #b00020;
+        input:focus, select:focus { border-color: #7893f7; box-shadow: 0 0 0 3px #315ee81b; }
+        input::placeholder { color: #a5afbe; }
+        .actions { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 13px; }
+        .btn {
+            border: 0; border-radius: 7px; padding: 9px 13px; color: #fff; background: var(--blue);
+            font-size: 12px; font-weight: 650;
         }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin-top: 15px;
+        .btn:hover { background: var(--blue-dark); }
+        .btn.secondary { background: #eef2f8; color: #334155; border: 1px solid #e1e7f0; }
+        .btn.secondary:hover { background: #e2e9f4; }
+        .btn.danger { background: #fff0f1; color: var(--red); }
+        .btn.small { padding: 6px 9px; font-size: 11px; }
+        .toolbar { display: flex; gap: 8px; align-items: center; }
+        .toolbar input { width: 190px; }
+        .table-wrap { width: 100%; overflow-x: auto; }
+        table { border-collapse: collapse; width: 100%; min-width: 640px; }
+        th, td { padding: 10px 9px; border-bottom: 1px solid #edf0f5; text-align: left; font-size: 12px; white-space: nowrap; }
+        th { background: #f8faff; color: #66748a; font-size: 10px; text-transform: uppercase; letter-spacing: .45px; }
+        tbody tr:hover { background: #fafbff; }
+        .badge { display: inline-block; padding: 4px 8px; border-radius: 30px; background: #e8f7f1; color: #087354; font-size: 10px; font-weight: 700; }
+        .badge.fail, .badge.ineligible { color: #aa3541; background: #fff0f1; }
+        .badge.pending { color: #8a6413; background: #fff7df; }
+        .message { min-height: 18px; font-size: 12px; margin: 10px 0 0; color: var(--green); }
+        .message.error { color: var(--red); }
+        .empty { color: var(--muted); text-align: center; padding: 25px 10px; font-size: 13px; }
+        .detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin-top: 12px; }
+        .detail-box { padding: 11px; background: #f7f9fd; border-radius: 8px; font-size: 12px; }
+        .detail-box strong { display: block; margin-bottom: 4px; color: var(--muted); font-size: 10px; text-transform: uppercase; }
+        .hidden { display: none !important; }
+        .alert { padding: 12px 14px; border: 1px solid #f0dfab; background: #fff9e8; color: #725813; border-radius: 8px; font-size: 12px; line-height: 1.5; margin-bottom: 15px; }
+        .screen { display: none; }
+        .screen.active { display: block; }
+        .screen-heading { margin: 5px 0 17px; }
+        .screen-heading h2 { font-size: 23px; }
+        .screen-heading p { color: var(--muted); font-size: 13px; margin: 6px 0 0; }
+        .topper-card { padding: 13px; border: 1px solid #e4e9f4; border-radius: 8px; background: #fbfcff; margin: 8px 0; }
+        .topper-card strong { color: var(--ink); }
+        .topper-card span { color: var(--muted); font-size: 12px; }
+        @media (max-width: 980px) {
+            .layout { grid-template-columns: 190px minmax(0, 1fr); }
+            .grid-two { grid-template-columns: 1fr; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
         }
-        th, td {
-            border: 1px solid #ddd;
-            padding: 8px;
-        }
-        th {
-            background: #e8f4fa;
-        }
-        #message {
-            min-height: 24px;
-            font-weight: bold;
-        }
-        .cards {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-            gap: 10px;
-        }
-        .card {
-            border: 1px solid #ddd;
-            border-radius: 6px;
-            padding: 10px;
+        @media (max-width: 650px) {
+            .layout { display: block; }
+            aside { padding: 12px; }
+            .brand { padding: 0 5px 10px; }
+            nav { display: flex; overflow-x: auto; }
+            .nav-label, .side-note { display: none; }
+            .nav-button { white-space: nowrap; padding: 9px 10px; }
+            main { padding: 20px 13px 35px; }
+            .stats { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+            .stat { padding: 13px; }
+            .stat-value { font-size: 21px; }
+            .form-grid { grid-template-columns: 1fr; }
+            .field.full { grid-column: auto; }
+            .topbar { align-items: flex-start; }
+            .server-pill { font-size: 10px; }
+            .detail-grid { grid-template-columns: 1fr 1fr; }
+            .toolbar { flex-wrap: wrap; }
         }
     </style>
 </head>
 <body>
-<div class="container">
-    <h1>Student Grade Calculator</h1>
-
-    <form id="student-form">
-        <div class="form-grid">
-            <input id="roll" type="text" placeholder="Roll Number" required>
-            <input id="name" type="text" placeholder="Student Name" required>
-            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Python" required>
-            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Mathematics" required>
-            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="English" required>
-            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Physics" required>
-            <input class="mark" type="number" min="0" max="100" step="0.01" placeholder="Data Analytics" required>
+<div class="layout">
+    <aside>
+        <div class="brand">
+            <div class="brand-mark">G</div>
+            <h1>GradeBook<span>Student management</span></h1>
         </div>
-        <button id="submit-button" type="submit">Add Student</button>
-        <button id="cancel-button" type="button" class="secondary" hidden>Cancel Update</button>
-    </form>
+        <div class="nav-label">Workspace</div>
+        <nav>
+            <button class="nav-button active" data-screen="dashboard">Overview</button>
+            <button class="nav-button" data-screen="ranking">Student ranking</button>
+            <button class="nav-button" data-screen="subjects">Subject analysis</button>
+            <button class="nav-button" data-screen="scholarships">Scholarships</button>
+            <button class="nav-button" data-screen="reexams">Re-examination</button>
+            <button class="nav-button" data-screen="comparison">Compare students</button>
+            <button class="nav-button" data-screen="attendance">Attendance</button>
+        </nav>
+        <p class="side-note">Student marks and attendance are saved automatically on this computer.</p>
+    </aside>
 
-    <p id="message"></p>
+    <main>
+        <header class="topbar">
+            <div>
+                <div class="eyebrow">Academic dashboard</div>
+                <h2 id="page-title">Student overview</h2>
+                <p>Manage student records, results, and class performance.</p>
+            </div>
+            <div class="server-pill">● Local student records</div>
+        </header>
 
-    <div>
-        <button type="button" class="secondary" onclick="loadStudents()">Display All Students</button>
-        <button type="button" class="secondary" onclick="loadAnalysis()">Class Analysis</button>
-        <button type="button" class="secondary" onclick="loadTopper()">Find Topper</button>
-    </div>
+        <div id="global-message" class="message" role="status"></div>
 
-    <div id="analysis" class="cards"></div>
-    <div id="results"></div>
+        <section class="screen active" id="screen-dashboard">
+            <div class="stats" id="dashboard-stats"></div>
+            <div class="grid-two">
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3 id="form-title">Add a student</h3>
+                            <p class="panel-desc">Enter marks from 0 to 100 and attendance percentage.</p>
+                        </div>
+                    </div>
+                    <form id="student-form">
+                        <div class="form-grid">
+                            <div class="field"><label for="roll">Roll number</label><input id="roll" required placeholder="e.g. 121"></div>
+                            <div class="field"><label for="name">Student name</label><input id="name" required placeholder="Full name"></div>
+                            <div class="field"><label for="attendance-input">Attendance (%)</label><input id="attendance-input" type="number" min="0" max="100" step="0.01" required placeholder="0–100"></div>
+                            <div class="field"><label for="python">Python</label><input class="mark" id="python" type="number" min="0" max="100" step="0.01" required></div>
+                            <div class="field"><label for="mathematics">Mathematics</label><input class="mark" id="mathematics" type="number" min="0" max="100" step="0.01" required></div>
+                            <div class="field"><label for="english">English</label><input class="mark" id="english" type="number" min="0" max="100" step="0.01" required></div>
+                            <div class="field"><label for="physics">Physics</label><input class="mark" id="physics" type="number" min="0" max="100" step="0.01" required></div>
+                            <div class="field"><label for="analytics">Data Analytics</label><input class="mark" id="analytics" type="number" min="0" max="100" step="0.01" required></div>
+                        </div>
+                        <div class="actions">
+                            <button class="btn" id="save-button" type="submit">Add student</button>
+                            <button class="btn secondary hidden" id="cancel-edit" type="button">Cancel</button>
+                        </div>
+                        <p id="form-message" class="message"></p>
+                    </form>
+                </section>
+
+                <section class="panel">
+                    <div class="panel-head">
+                        <div>
+                            <h3>Student records</h3>
+                            <p class="panel-desc">View, update, or remove registered students.</p>
+                        </div>
+                        <div class="toolbar">
+                            <input id="student-search" type="search" placeholder="Search students">
+                            <button class="btn secondary small" type="button" id="refresh-button">Refresh</button>
+                        </div>
+                    </div>
+                    <div id="records-table" class="table-wrap"></div>
+                </section>
+            </div>
+            <section class="panel">
+                <div class="panel-head">
+                    <div><h3>Class topper</h3><p class="panel-desc">All students tied for the highest average are shown.</p></div>
+                </div>
+                <div id="topper-results"></div>
+            </section>
+            <section id="student-detail-panel" class="panel hidden"></section>
+        </section>
+
+        <section class="screen" id="screen-ranking">
+            <div class="screen-heading"><h2>Student ranking</h2><p>Ranks use competition ranking; tied averages share a rank.</p></div>
+            <section class="panel"><div id="ranking-table" class="table-wrap"></div></section>
+        </section>
+
+        <section class="screen" id="screen-subjects">
+            <div class="screen-heading"><h2>Subject-wise analysis</h2><p>Class averages, score range, toppers, and pass counts for each subject.</p></div>
+            <section class="panel"><div id="subject-table" class="table-wrap"></div></section>
+        </section>
+
+        <section class="screen" id="screen-scholarships">
+            <div class="screen-heading"><h2>Scholarship eligibility</h2><p>Requires an average of 85+, at least 80 in Python and Mathematics, and a pass in every subject.</p></div>
+            <section class="panel"><div id="scholarship-results"></div></section>
+        </section>
+
+        <section class="screen" id="screen-reexams">
+            <div class="screen-heading"><h2>Re-examination management</h2><p>Only failed subject marks can be entered here. Pass mark per subject: 40.</p></div>
+            <div class="grid-two">
+                <section class="panel"><h3>Students needing re-examination</h3><div id="reexam-list"></div></section>
+                <section class="panel">
+                    <h3>Update failed subjects</h3>
+                    <p class="panel-desc">Choose a student, then enter new marks only for subjects they failed.</p>
+                    <form id="reexam-form">
+                        <div class="field"><label for="reexam-roll">Student</label><select id="reexam-roll" required></select></div>
+                        <div id="reexam-fields" class="form-grid" style="margin-top:12px"></div>
+                        <div class="actions"><button class="btn" type="submit">Save re-exam marks</button></div>
+                    </form>
+                    <div id="reexam-message" class="message"></div>
+                </section>
+            </div>
+        </section>
+
+        <section class="screen" id="screen-comparison">
+            <div class="screen-heading"><h2>Compare students</h2><p>Compare their overall averages and marks in every subject.</p></div>
+            <section class="panel">
+                <form id="compare-form" class="form-grid">
+                    <div class="field"><label for="compare-one">First roll number</label><input id="compare-one" required></div>
+                    <div class="field"><label for="compare-two">Second roll number</label><input id="compare-two" required></div>
+                    <div class="field full"><button class="btn" type="submit">Compare</button></div>
+                </form>
+                <div id="comparison-results"></div>
+            </section>
+        </section>
+
+        <section class="screen" id="screen-attendance">
+            <div class="screen-heading"><h2>Attendance management</h2><p>Students need at least 75% attendance to be eligible for the final examination.</p></div>
+            <div id="attendance-unrecorded" class="alert hidden"></div>
+            <div class="grid-two">
+                <section class="panel">
+                    <h3>Update attendance</h3>
+                    <form id="attendance-form" class="form-grid" style="margin-top:13px">
+                        <div class="field"><label for="attendance-roll">Student</label><select id="attendance-roll" required></select></div>
+                        <div class="field"><label for="attendance-value">Attendance (%)</label><input id="attendance-value" type="number" min="0" max="100" step="0.01" required></div>
+                        <div class="field full"><button class="btn" type="submit">Save attendance</button></div>
+                    </form>
+                    <div id="attendance-message" class="message"></div>
+                </section>
+                <section class="panel"><h3>Eligibility status</h3><div id="attendance-table" class="table-wrap"></div></section>
+            </div>
+        </section>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div><h3>Export student results</h3><p class="panel-desc">Download the latest marks, grades, results, and attendance as a CSV file.</p></div>
+                <a class="btn" href="/api/export">Download CSV</a>
+            </div>
+        </section>
+    </main>
 </div>
 
 <script>
-    const form = document.getElementById("student-form");
-    const rollInput = document.getElementById("roll");
-    const nameInput = document.getElementById("name");
+    const subjects = ["Python", "Mathematics", "English", "Physics", "Data Analytics"];
     const markInputs = Array.from(document.querySelectorAll(".mark"));
-    const submitButton = document.getElementById("submit-button");
-    const cancelButton = document.getElementById("cancel-button");
-    const message = document.getElementById("message");
     let editingRoll = null;
+    let cachedStudents = [];
+    let cachedReexams = [];
 
-    function showMessage(text, isError = false) {
-        message.textContent = text;
-        message.style.color = isError ? "#b00020" : "#176b00";
-    }
+    const escapeHtml = value => String(value ?? "")
+        .replaceAll("&", "&amp;").replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;").replaceAll('"', "&quot;")
+        .replaceAll("'", "&#39;");
+    const number = value => Number(value).toFixed(2);
+    const badge = (text, kind = "") => `<span class="badge ${kind}">${escapeHtml(text)}</span>`;
 
-    function resetForm() {
-        form.reset();
-        editingRoll = null;
-        rollInput.disabled = false;
-        submitButton.textContent = "Add Student";
-        cancelButton.hidden = true;
-    }
-
-    form.onsubmit = async function (event) {
-        event.preventDefault();
-        const marks = markInputs.map(input => Number(input.value));
-        const body = {
-            roll: rollInput.value.trim(),
-            name: nameInput.value.trim(),
-            marks: marks
-        };
-
-        const url = editingRoll
-            ? "/api/students/" + encodeURIComponent(editingRoll)
-            : "/api/students";
-        const method = editingRoll ? "PUT" : "POST";
-
+    async function api(url, options = {}) {
+        let response;
         try {
-            const response = await fetch(url, {
-                method: method,
+            response = await fetch(url, options);
+        } catch (error) {
+            throw new Error("Cannot reach the app. Keep the Python window open and use http://127.0.0.1:5000.");
+        }
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "The request could not be completed.");
+        return data;
+    }
+
+    function showMessage(elementId, text, isError = false) {
+        const element = document.getElementById(elementId);
+        element.textContent = text;
+        element.classList.toggle("error", isError);
+    }
+
+    function setScreen(name) {
+        document.querySelectorAll(".screen").forEach(section => section.classList.remove("active"));
+        document.querySelectorAll(".nav-button").forEach(button => button.classList.toggle("active", button.dataset.screen === name));
+        document.getElementById("screen-" + name).classList.add("active");
+        const titles = {
+            dashboard: "Student overview", ranking: "Student ranking", subjects: "Subject analysis",
+            scholarships: "Scholarship eligibility", reexams: "Re-examination management",
+            comparison: "Compare students", attendance: "Attendance management"
+        };
+        document.getElementById("page-title").textContent = titles[name];
+        const loaders = {
+            ranking: loadRanking, subjects: loadSubjectAnalysis, scholarships: loadScholarships,
+            reexams: loadReexams, attendance: loadAttendance
+        };
+        if (loaders[name]) loaders[name]();
+    }
+
+    document.querySelectorAll(".nav-button").forEach(button => {
+        button.addEventListener("click", () => setScreen(button.dataset.screen));
+    });
+
+    function resetStudentForm() {
+        document.getElementById("student-form").reset();
+        editingRoll = null;
+        document.getElementById("roll").disabled = false;
+        document.getElementById("form-title").textContent = "Add a student";
+        document.getElementById("save-button").textContent = "Add student";
+        document.getElementById("cancel-edit").classList.add("hidden");
+    }
+
+    document.getElementById("cancel-edit").addEventListener("click", resetStudentForm);
+    document.getElementById("student-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const roll = document.getElementById("roll").value.trim();
+        const body = {
+            roll,
+            name: document.getElementById("name").value.trim(),
+            attendance: Number(document.getElementById("attendance-input").value),
+            marks: markInputs.map(input => Number(input.value))
+        };
+        const url = editingRoll ? "/api/students/" + encodeURIComponent(editingRoll) : "/api/students";
+        try {
+            await api(url, {
+                method: editingRoll ? "PUT" : "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(body)
             });
-            const data = await response.json();
-            if (!response.ok) {
-                throw new Error(data.error || "Unable to save student.");
-            }
-            showMessage(editingRoll ? "Marks updated successfully!" : "Student added successfully!");
-            resetForm();
-            await loadStudents();
+            showMessage("form-message", editingRoll ? "Student record updated." : "Student added successfully.");
+            resetStudentForm();
+            await refreshDashboard();
         } catch (error) {
-            showMessage(error.message, true);
+            showMessage("form-message", error.message, true);
         }
-    };
+    });
 
-    cancelButton.onclick = resetForm;
-
-    async function loadStudents() {
-        document.getElementById("analysis").innerHTML = "";
+    async function refreshDashboard() {
         try {
-            const response = await fetch("/api/students");
-            const students = await response.json();
-            if (!students.length) {
-                document.getElementById("results").innerHTML = "<p>No Student Records Found!</p>";
-                return;
-            }
-
-            let html = "<table><thead><tr><th>Roll Number</th><th>Name</th><th>Total</th><th>Average</th><th>Grade</th><th>Result</th><th>Actions</th></tr></thead><tbody>";
-            for (const student of students) {
-                html += "<tr>";
-                html += "<td>" + escapeHtml(student.roll) + "</td>";
-                html += "<td>" + escapeHtml(student.name) + "</td>";
-                html += "<td>" + formatNumber(student.total) + "</td>";
-                html += "<td>" + formatNumber(student.average) + "</td>";
-                html += "<td>" + escapeHtml(student.grade) + "</td>";
-                html += "<td>" + escapeHtml(student.result) + "</td>";
-                html += "<td><button type=\"button\" onclick=\"editStudent('" + encodeForAttribute(student.roll) + "')\">Update</button>";
-                html += "<button type=\"button\" class=\"danger\" onclick=\"deleteStudent('" + encodeForAttribute(student.roll) + "')\">Delete</button></td>";
-                html += "</tr>";
-            }
-            html += "</tbody></table>";
-            document.getElementById("results").innerHTML = html;
+            cachedStudents = await api("/api/students");
+            renderStudents();
+            const stats = await api("/api/analysis");
+            const topperData = await api("/api/topper");
+            document.getElementById("dashboard-stats").innerHTML = [
+                ["Students", stats.total_students, "Registered records"],
+                ["Class average", number(stats.class_average), "Across all students"],
+                ["Highest average", number(stats.highest_average), "Best student average"],
+                ["Lowest average", number(stats.lowest_average), "Lowest student average"],
+                ["Passed", stats.passed_students, `${stats.pass_percentage}% class pass rate`],
+                ["Failed", stats.failed_students, "Below pass criteria"]
+            ].map(([label, value, sub]) => `<div class="stat"><span class="stat-label">${label}</span><strong class="stat-value">${value}</strong><div class="stat-sub">${sub}</div></div>`).join("");
+            document.getElementById("topper-results").innerHTML = topperData.toppers.length
+                ? topperData.toppers.map(student => `<div class="topper-card"><strong>${escapeHtml(student.name)}</strong> <span>· Roll ${escapeHtml(student.roll)} · Average ${number(student.average)} · Grade ${student.grade}</span></div>`).join("")
+                : `<div class="empty">Add students to calculate the class topper.</div>`;
         } catch (error) {
-            showMessage("Unable to load students.", true);
+            showMessage("global-message", error.message, true);
         }
+    }
+
+    function renderStudents() {
+        const query = document.getElementById("student-search").value.trim().toLowerCase();
+        const records = cachedStudents.filter(student =>
+            student.roll.toLowerCase().includes(query) || student.name.toLowerCase().includes(query)
+        );
+        if (!records.length) {
+            document.getElementById("records-table").innerHTML = `<div class="empty">${cachedStudents.length ? "No matching students." : "No student records found."}</div>`;
+            return;
+        }
+        let html = `<table><thead><tr><th>Roll</th><th>Student</th><th>Average</th><th>Grade</th><th>Result</th><th>Attendance</th><th>Actions</th></tr></thead><tbody>`;
+        for (const student of records) {
+            const roll = encodeURIComponent(student.roll);
+            const attendance = student.attendance === null ? badge("Not recorded", "pending") : escapeHtml(number(student.attendance) + "%");
+            html += `<tr><td>${escapeHtml(student.roll)}</td><td><strong>${escapeHtml(student.name)}</strong></td>`;
+            html += `<td>${number(student.average)}</td><td>${escapeHtml(student.grade)}</td>`;
+            html += `<td>${badge(student.result, student.result === "FAIL" ? "fail" : "")}</td><td>${attendance}</td>`;
+            html += `<td><button class="btn secondary small" data-action="view" data-roll="${roll}">View</button> `;
+            html += `<button class="btn secondary small" data-action="edit" data-roll="${roll}">Edit</button> `;
+            html += `<button class="btn danger small" data-action="delete" data-roll="${roll}">Delete</button></td></tr>`;
+        }
+        document.getElementById("records-table").innerHTML = html + "</tbody></table>";
+    }
+
+    document.getElementById("records-table").addEventListener("click", async event => {
+        const button = event.target.closest("button[data-action]");
+        if (!button) return;
+        const roll = decodeURIComponent(button.dataset.roll);
+        try {
+            if (button.dataset.action === "view") await showStudent(roll);
+            if (button.dataset.action === "edit") await editStudent(roll);
+            if (button.dataset.action === "delete") await deleteStudent(roll);
+        } catch (error) {
+            showMessage("global-message", error.message, true);
+        }
+    });
+
+    async function showStudent(roll) {
+        const student = await api("/api/students/" + encodeURIComponent(roll));
+        const marks = subjects.map((subject, index) =>
+            `<tr><td>${subject}</td><td>${number(student.marks[index])}</td></tr>`
+        ).join("");
+        const panel = document.getElementById("student-detail-panel");
+        panel.classList.remove("hidden");
+        panel.innerHTML = `<div class="panel-head"><div><h3>${escapeHtml(student.name)} · Roll ${escapeHtml(student.roll)}</h3><p class="panel-desc">Individual student result</p></div><button class="btn secondary small" id="close-detail">Close</button></div>
+            <div class="detail-grid">
+                <div class="detail-box"><strong>Total</strong>${number(student.total)} / 500</div>
+                <div class="detail-box"><strong>Average / Grade</strong>${number(student.average)} · ${student.grade}</div>
+                <div class="detail-box"><strong>Highest subject mark</strong>${number(student.highest_mark)} (${escapeHtml(student.highest_subjects.join(", "))})</div>
+                <div class="detail-box"><strong>Lowest subject mark</strong>${number(student.lowest_mark)} (${escapeHtml(student.lowest_subjects.join(", "))})</div>
+                <div class="detail-box"><strong>Academic result</strong>${student.result}</div>
+                <div class="detail-box"><strong>Attendance eligibility</strong>${student.attendance === null ? "Not recorded" : number(student.attendance) + "% · " + student.eligibility}</div>
+            </div><div class="table-wrap"><table><thead><tr><th>Subject</th><th>Marks</th></tr></thead><tbody>${marks}</tbody></table></div>`;
+        document.getElementById("close-detail").addEventListener("click", () => panel.classList.add("hidden"));
+        panel.scrollIntoView({behavior: "smooth", block: "nearest"});
     }
 
     async function editStudent(roll) {
-        const response = await fetch("/api/students/" + encodeURIComponent(roll));
-        if (!response.ok) {
-            showMessage("Student not found.", true);
-            return;
-        }
-        const student = await response.json();
+        const student = await api("/api/students/" + encodeURIComponent(roll));
         editingRoll = student.roll;
-        rollInput.value = student.roll;
-        rollInput.disabled = true;
-        nameInput.value = student.name;
+        document.getElementById("roll").value = student.roll;
+        document.getElementById("roll").disabled = true;
+        document.getElementById("name").value = student.name;
+        document.getElementById("attendance-input").value = student.attendance ?? "";
         markInputs.forEach((input, index) => input.value = student.marks[index]);
-        submitButton.textContent = "Update Student";
-        cancelButton.hidden = false;
-        showMessage("Editing " + student.name);
+        document.getElementById("form-title").textContent = "Update student";
+        document.getElementById("save-button").textContent = "Save changes";
+        document.getElementById("cancel-edit").classList.remove("hidden");
+        document.getElementById("student-form").scrollIntoView({behavior: "smooth", block: "center"});
     }
 
     async function deleteStudent(roll) {
-        if (!confirm("Delete roll number " + roll + "?")) {
-            return;
+        if (!confirm("Delete student roll number " + roll + "?")) return;
+        await api("/api/students/" + encodeURIComponent(roll), {method: "DELETE"});
+        showMessage("global-message", "Student deleted.");
+        document.getElementById("student-detail-panel").classList.add("hidden");
+        await refreshDashboard();
+    }
+
+    document.getElementById("student-search").addEventListener("input", renderStudents);
+    document.getElementById("refresh-button").addEventListener("click", refreshDashboard);
+
+    async function loadRanking() {
+        try {
+            const records = await api("/api/ranking");
+            if (!records.length) return document.getElementById("ranking-table").innerHTML = `<div class="empty">No records to rank.</div>`;
+            document.getElementById("ranking-table").innerHTML = `<table><thead><tr><th>Rank</th><th>Roll</th><th>Name</th><th>Average</th><th>Grade</th></tr></thead><tbody>${records.map(student =>
+                `<tr><td><strong>${student.rank}</strong></td><td>${escapeHtml(student.roll)}</td><td>${escapeHtml(student.name)}</td><td>${number(student.average)}</td><td>${student.grade}</td></tr>`
+            ).join("")}</tbody></table>`;
+        } catch (error) { showMessage("global-message", error.message, true); }
+    }
+
+    async function loadSubjectAnalysis() {
+        try {
+            const records = await api("/api/subject-analysis");
+            document.getElementById("subject-table").innerHTML = `<table><thead><tr><th>Subject</th><th>Average</th><th>Highest</th><th>Lowest</th><th>Top scorer(s)</th><th>Passed</th><th>Failed</th></tr></thead><tbody>${records.map(item =>
+                `<tr><td><strong>${escapeHtml(item.subject)}</strong></td><td>${number(item.average)}</td><td>${number(item.highest)}</td><td>${number(item.lowest)}</td><td>${item.topper_names.map(escapeHtml).join(", ") || "—"}</td><td>${item.passed}</td><td>${item.failed}</td></tr>`
+            ).join("")}</tbody></table>`;
+        } catch (error) { showMessage("global-message", error.message, true); }
+    }
+
+    async function loadScholarships() {
+        try {
+            const result = await api("/api/scholarships");
+            if (!result.total_eligible) {
+                document.getElementById("scholarship-results").innerHTML = `<div class="empty">No students are eligible for the scholarship.</div>`;
+                return;
+            }
+            document.getElementById("scholarship-results").innerHTML = `<p>${result.total_eligible} eligible student(s)</p><table><thead><tr><th>Roll</th><th>Name</th><th>Average</th><th>Python</th><th>Mathematics</th><th>Status</th></tr></thead><tbody>${result.eligible_students.map(student =>
+                `<tr><td>${escapeHtml(student.roll)}</td><td>${escapeHtml(student.name)}</td><td>${number(student.average)}</td><td>${number(student.marks[0])}</td><td>${number(student.marks[1])}</td><td>${badge("Eligible")}</td></tr>`
+            ).join("")}</tbody></table>`;
+        } catch (error) { showMessage("global-message", error.message, true); }
+    }
+
+    async function loadReexams() {
+        try {
+            cachedReexams = await api("/api/reexams");
+            const list = document.getElementById("reexam-list");
+            if (!cachedReexams.length) list.innerHTML = `<div class="empty">No students currently need a re-examination.</div>`;
+            else list.innerHTML = `<table><thead><tr><th>Roll</th><th>Name</th><th>Failed subjects</th></tr></thead><tbody>${cachedReexams.map(student =>
+                `<tr><td>${escapeHtml(student.roll)}</td><td>${escapeHtml(student.name)}</td><td>${student.failed_subjects.map(item => `${escapeHtml(item.subject)} (${number(item.mark)})`).join(", ")}</td></tr>`
+            ).join("")}</tbody></table>`;
+            const select = document.getElementById("reexam-roll");
+            select.innerHTML = `<option value="">Choose student</option>` + cachedReexams.map(student =>
+                `<option value="${encodeURIComponent(student.roll)}">${escapeHtml(student.roll)} — ${escapeHtml(student.name)}</option>`
+            ).join("");
+            renderReexamFields();
+        } catch (error) { showMessage("global-message", error.message, true); }
+    }
+
+    function renderReexamFields() {
+        const roll = decodeURIComponent(document.getElementById("reexam-roll").value || "");
+        const student = cachedReexams.find(record => record.roll === roll);
+        document.getElementById("reexam-fields").innerHTML = student
+            ? student.failed_subjects.map(item => `<div class="field"><label for="reexam-${item.index}">${escapeHtml(item.subject)} (was ${number(item.mark)})</label><input id="reexam-${item.index}" data-subject-index="${item.index}" type="number" min="0" max="100" step="0.01" required></div>`).join("")
+            : "";
+    }
+    document.getElementById("reexam-roll").addEventListener("change", renderReexamFields);
+    document.getElementById("reexam-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const roll = decodeURIComponent(document.getElementById("reexam-roll").value);
+        const updates = {};
+        document.querySelectorAll("#reexam-fields input").forEach(input => updates[input.dataset.subjectIndex] = Number(input.value));
+        try {
+            const student = await api("/api/reexams", {
+                method: "POST", headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({roll, marks: updates})
+            });
+            showMessage("reexam-message", `Updated. Average ${number(student.average)}, grade ${student.grade}, result ${student.result}.`);
+            await Promise.all([loadReexams(), refreshDashboard()]);
+        } catch (error) { showMessage("reexam-message", error.message, true); }
+    });
+
+    document.getElementById("compare-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            const result = await api("/api/compare", {
+                method: "POST", headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({
+                    roll1: document.getElementById("compare-one").value.trim(),
+                    roll2: document.getElementById("compare-two").value.trim()
+                })
+            });
+            const winner = result.overall_better === "Tie" ? "Both students have equal averages." : `${escapeHtml(result.overall_better)} performed better overall.`;
+            document.getElementById("comparison-results").innerHTML = `<h3>${escapeHtml(result.first.name)} vs ${escapeHtml(result.second.name)}</h3>
+                <div class="table-wrap"><table><thead><tr><th>Subject</th><th>${escapeHtml(result.first.name)}</th><th>${escapeHtml(result.second.name)}</th><th>Better performer</th></tr></thead><tbody>${result.subjects.map(item =>
+                    `<tr><td>${escapeHtml(item.subject)}</td><td>${number(item.first_mark)}</td><td>${number(item.second_mark)}</td><td>${escapeHtml(item.better)}</td></tr>`
+                ).join("")}</tbody></table></div><p><strong>Average:</strong> ${number(result.first.average)} vs ${number(result.second.average)}. ${winner}</p>`;
+        } catch (error) {
+            document.getElementById("comparison-results").innerHTML = `<p class="message error">${escapeHtml(error.message)}</p>`;
         }
-        const response = await fetch("/api/students/" + encodeURIComponent(roll), {method: "DELETE"});
-        const data = await response.json();
-        if (!response.ok) {
-            showMessage(data.error || "Unable to delete student.", true);
-            return;
-        }
-        showMessage(data.message);
-        await loadStudents();
+    });
+
+    async function loadAttendance() {
+        try {
+            cachedStudents = await api("/api/attendance");
+            const missing = cachedStudents.filter(student => student.attendance === null);
+            const alert = document.getElementById("attendance-unrecorded");
+            if (missing.length) {
+                alert.textContent = `${missing.length} imported student record(s) have no attendance percentage in the provided sheet. Enter the actual attendance here; it has not been guessed.`;
+                alert.classList.remove("hidden");
+            } else alert.classList.add("hidden");
+            document.getElementById("attendance-table").innerHTML = cachedStudents.length
+                ? `<table><thead><tr><th>Roll</th><th>Name</th><th>Attendance</th><th>Exam eligibility</th></tr></thead><tbody>${cachedStudents.map(student => {
+                    const attendanceText = student.attendance === null ? "Not recorded" : number(student.attendance) + "%";
+                    const statusClass = student.attendance === null ? "pending" : student.attendance >= 75 ? "" : "ineligible";
+                    return `<tr><td>${escapeHtml(student.roll)}</td><td>${escapeHtml(student.name)}</td><td>${attendanceText}</td><td>${badge(student.eligibility, statusClass)}</td></tr>`;
+                }).join("")}</tbody></table>`
+                : `<div class="empty">No student records found.</div>`;
+            document.getElementById("attendance-roll").innerHTML = `<option value="">Choose student</option>` + cachedStudents.map(student =>
+                `<option value="${encodeURIComponent(student.roll)}">${escapeHtml(student.roll)} — ${escapeHtml(student.name)}</option>`
+            ).join("");
+        } catch (error) { showMessage("global-message", error.message, true); }
     }
 
-    async function loadAnalysis() {
-        document.getElementById("results").innerHTML = "";
-        const response = await fetch("/api/analysis");
-        const data = await response.json();
-        document.getElementById("analysis").innerHTML =
-            "<div class=\"card\"><strong>Total Students</strong><br>" + data.total_students + "</div>" +
-            "<div class=\"card\"><strong>Class Average</strong><br>" + formatNumber(data.class_average) + "</div>" +
-            "<div class=\"card\"><strong>Passed</strong><br>" + data.passed_students + "</div>" +
-            "<div class=\"card\"><strong>Failed</strong><br>" + data.failed_students + "</div>";
-    }
+    document.getElementById("attendance-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        try {
+            const roll = decodeURIComponent(document.getElementById("attendance-roll").value);
+            await api("/api/attendance", {
+                method: "POST", headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({roll, attendance: Number(document.getElementById("attendance-value").value)})
+            });
+            showMessage("attendance-message", "Attendance saved.");
+            await loadAttendance();
+            await refreshDashboard();
+        } catch (error) { showMessage("attendance-message", error.message, true); }
+    });
 
-    async function loadTopper() {
-        document.getElementById("analysis").innerHTML = "";
-        const response = await fetch("/api/topper");
-        const data = await response.json();
-        if (!response.ok) {
-            document.getElementById("results").innerHTML = "<p>" + escapeHtml(data.error) + "</p>";
-            return;
-        }
-        document.getElementById("results").innerHTML =
-            "<h3>Class Topper</h3><p>Name: " + escapeHtml(data.name) +
-            "<br>Roll Number: " + escapeHtml(data.roll) +
-            "<br>Average: " + formatNumber(data.average) + "</p>";
-    }
-
-    function formatNumber(value) {
-        return Number(value).toFixed(2);
-    }
-
-    function escapeHtml(value) {
-        return String(value)
-            .replaceAll("&", "&amp;")
-            .replaceAll("<", "&lt;")
-            .replaceAll(">", "&gt;");
-    }
-
-    function encodeForAttribute(value) {
-        return String(value).replaceAll("\\", "\\\\").replaceAll("'", "\\'");
-    }
-
-    loadStudents();
+    refreshDashboard();
 </script>
 </body>
 </html>
